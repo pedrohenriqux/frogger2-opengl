@@ -1,0 +1,4 @@
+numpy==2.5.5
+pygame-ce==2.5.8
+PyOpenGL==4.0.0
+PyOpenGL-accelerate==4.0.0

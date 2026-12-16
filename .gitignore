@@ -1,0 +1,20 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Cache e bytecode Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Editor e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+
+# Logs e variáveis locais
+*.log
+.env
+
+# Script temporário de validação gráfica
+test_opengl.py
