@@ -32,3 +32,7 @@ pip install -r requirements.txt
 ## Status do Projeto
 
 Etapa 0 concluída: ambiente WSL 2, dependências, repositório e validação inicial do OpenGL.
+
+## Licença
+
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
