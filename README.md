@@ -78,11 +78,16 @@ frogger2-opengl/
 No terminal do seu sistema (PowerShell, CMD, Bash ou Zsh):
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/pedrohenriqux/frogger2-opengl.git
 cd frogger2-opengl
 ```
 
-*(Substitua `<URL_DO_REPOSITORIO>` pela URL do repositório no GitHub e, se a pasta clonada tiver outro nome, ajuste o `cd`.)*
+Ou, se usa SSH:
+
+```bash
+git clone git@github.com:pedrohenriqux/frogger2-opengl.git
+cd frogger2-opengl
+```
 
 ---
 
