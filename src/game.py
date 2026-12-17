@@ -27,6 +27,7 @@ from src.config import (
     INITIAL_LIVES,
     POINTS_PER_GOAL,
     POINTS_PER_STEP,
+    SPEED_STEP_PER_GOAL,
     START_ROW,
     STATE_GAME_OVER,
     STATE_MENU,
@@ -70,6 +71,12 @@ class Game:
         self.furthest_row: int = START_ROW
         self.reset_timer: float = 0.0
         self.reset_kind: str = ""
+
+    @property
+    def speed_multiplier(self) -> float:
+        """Aumenta progressivamente a velocidade do tráfego após cada travessia."""
+        stage = min(self.goals_completed, GOALS_TO_WIN - 1)
+        return 1.0 + stage * SPEED_STEP_PER_GOAL
 
     def start_new_game(self) -> None:
         """Reinicia placar, vidas, travessias, jogador e tráfego para uma nova partida."""
@@ -136,7 +143,6 @@ class Game:
     def update(self, dt: float) -> None:
         """Atualiza simulação, colisões, objetivo e transições de estado."""
         if self.state == STATE_MENU:
-            # Mantém o tráfego animado ao fundo enquanto exibe a tela inicial
             self.traffic.update(dt)
             return
 
@@ -144,6 +150,8 @@ class Game:
             return
 
         if self.reset_timer > 0.0:
+            if self.reset_kind == "goal":
+                self.player.update(dt)
             self.reset_timer -= dt
             if self.reset_timer <= 0.0:
                 if self.reset_kind == "hit" and self.lives <= 0:
@@ -156,7 +164,8 @@ class Game:
                     self._reset_crossing()
             return
 
-        self.traffic.update(dt)
+        self.player.update(dt)
+        self.traffic.update(dt, self.speed_multiplier)
 
         if check_vehicle_collision(self.player, self.traffic.vehicles):
             self.lives = max(0, self.lives - 1)
@@ -184,7 +193,13 @@ class Game:
             self.ui.draw_menu_overlay()
             return
 
-        self.ui.draw_hud(self.score, self.lives, self.goals_completed, GOALS_TO_WIN)
+        self.ui.draw_hud(
+            self.score,
+            self.lives,
+            self.goals_completed,
+            GOALS_TO_WIN,
+            self.speed_multiplier,
+        )
 
         if self.state == STATE_VICTORY:
             self.ui.draw_victory_overlay(self.score, self.lives, self.high_score)

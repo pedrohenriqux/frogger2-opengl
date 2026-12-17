@@ -6,6 +6,7 @@ from OpenGL.GL import glPopMatrix, glPushMatrix, glScalef, glTranslatef
 
 from src.config import (
     COLOR_HEADLIGHT,
+    COLOR_SHADOW,
     COLOR_TAILLIGHT,
     COLOR_TRUCK_CAB_AMBER,
     COLOR_TRUCK_CAB_TEAL,
@@ -22,7 +23,7 @@ from src.config import (
     VEHICLE_HEIGHT,
     ColorRGB,
 )
-from src.renderer import draw_rect
+from src.renderer import draw_rect, draw_rect_alpha
 
 
 def _shade(color: ColorRGB, factor: float) -> ColorRGB:
@@ -88,9 +89,10 @@ class Vehicle:
         self.left_bound: float = -float(width)
         self.track_span: float = track_span
 
-    def update(self, dt: float) -> None:
+    def update(self, dt: float, speed_multiplier: float = 1.0) -> None:
         """Desloca o veículo e faz o wrap-around preservando o espaçamento da faixa."""
-        offset = (self.x - self.left_bound + self.direction * self.speed * dt) % self.track_span
+        delta_x = self.direction * self.speed * speed_multiplier * dt
+        offset = (self.x - self.left_bound + delta_x) % self.track_span
         self.x = self.left_bound + offset
 
     def get_rect(self) -> tuple[float, float, float, float]:
@@ -98,7 +100,16 @@ class Vehicle:
         return (self.x, self.y, float(self.width), float(self.height))
 
     def draw(self) -> None:
-        """Renderiza o veículo no espaço local espelhando o eixo X conforme o sentido."""
+        """Renderiza sombra projetada fixa e o veículo espelhado conforme o sentido."""
+        draw_rect_alpha(
+            self.x + 3.0,
+            self.y + 4.0,
+            float(self.width),
+            float(self.height),
+            COLOR_SHADOW,
+            0.30,
+        )
+
         center_x = self.x + self.width / 2.0
         center_y = self.y + self.height / 2.0
 
@@ -194,10 +205,10 @@ class TrafficManager:
                     )
                 )
 
-    def update(self, dt: float) -> None:
+    def update(self, dt: float, speed_multiplier: float = 1.0) -> None:
         """Avança a simulação de todos os veículos."""
         for vehicle in self.vehicles:
-            vehicle.update(dt)
+            vehicle.update(dt, speed_multiplier)
 
     def draw(self) -> None:
         """Renderiza todos os veículos ativos."""

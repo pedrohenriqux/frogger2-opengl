@@ -131,27 +131,43 @@ class GameUI:
         draw_rect(center_x - 5.0, center_y - 8.0, 4.0, 4.0, COLOR_PLAYER_EYE)
         draw_rect(center_x + 1.0, center_y - 8.0, 4.0, 4.0, COLOR_PLAYER_EYE)
 
-    def draw_hud(self, score: int, lives: int, goals: int, goals_to_win: int) -> None:
-        """Renderiza a barra superior com pontuação, travessias, vidas e atalho de saída."""
+    def draw_hud(
+        self,
+        score: int,
+        lives: int,
+        goals: int,
+        goals_to_win: int,
+        speed_multiplier: float,
+    ) -> None:
+        """Renderiza a barra superior com pontuação, travessias, vidas, ritmo e saída."""
         center_y = TILE_SIZE / 2.0
 
-        self.draw_text(f"PONTOS: {score:04d}", 18.0, center_y, 26, COLOR_UI_TEXT, align="left")
+        self.draw_text(f"PONTOS: {score:04d}", 16.0, center_y, 24, COLOR_UI_TEXT, align="left")
         self.draw_text(
             f"CHEGADAS: {goals}/{goals_to_win}",
-            215.0,
+            195.0,
             center_y,
-            24,
+            22,
             COLOR_UI_ACCENT,
             align="left",
         )
-        self.draw_text("VIDAS:", 420.0, center_y, 24, COLOR_UI_TEXT, align="left")
+        self.draw_text("VIDAS:", 378.0, center_y, 22, COLOR_UI_TEXT, align="left")
 
         for idx in range(INITIAL_LIVES):
-            self._draw_life_icon(512.0 + idx * 26.0, center_y, idx < lives)
+            self._draw_life_icon(462.0 + idx * 25.0, center_y, idx < lives)
+
+        self.draw_text(
+            f"VEL: {speed_multiplier:.1f}x",
+            568.0,
+            center_y,
+            21,
+            COLOR_UI_VICTORY if speed_multiplier > 1.0 else COLOR_UI_MUTED,
+            align="left",
+        )
 
         self.draw_text(
             "ESC: Sair",
-            float(WINDOW_WIDTH - 18),
+            float(WINDOW_WIDTH - 16),
             center_y,
             20,
             COLOR_UI_MUTED,
