@@ -20,6 +20,7 @@ from pygame.locals import (
 )
 
 from src.config import COLOR_BG, TARGET_FPS, WINDOW_HEIGHT, WINDOW_TITLE, WINDOW_WIDTH
+from src.obstacles import TrafficManager
 from src.player import Player
 from src.renderer import clear_screen, draw_scene, setup_opengl
 
@@ -31,11 +32,15 @@ def main() -> None:
 
     setup_opengl(WINDOW_WIDTH, WINDOW_HEIGHT)
     player = Player()
+    traffic = TrafficManager()
 
     clock = pygame.time.Clock()
     running = True
 
     while running:
+        # Limita dt para evitar saltos grandes caso a janela fique pausada ou arrastada
+        dt = min(clock.tick(TARGET_FPS) / 1000.0, 0.05)
+
         for event in pygame.event.get():
             if event.type == QUIT:
                 running = False
@@ -51,12 +56,14 @@ def main() -> None:
                 elif event.key in (K_RIGHT, K_d):
                     player.move(1, 0)
 
+        traffic.update(dt)
+
         clear_screen(COLOR_BG)
         draw_scene()
+        traffic.draw()
         player.draw()
 
         pygame.display.flip()
-        clock.tick(TARGET_FPS)
 
     pygame.quit()
     sys.exit(0)
