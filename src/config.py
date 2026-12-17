@@ -23,6 +23,7 @@ START_ROW: int = 11
 
 # Configurações do personagem
 PLAYER_SIZE: int = 38
+PLAYER_HITBOX_PADDING: float = 4.0
 PLAYER_START_COL: int = GRID_COLS // 2
 PLAYER_START_ROW: int = START_ROW
 
