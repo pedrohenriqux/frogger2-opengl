@@ -1,25 +1,45 @@
-"""Funções de configuração OpenGL e renderização das primitivas 2D do cenário."""
+"""Funções de configuração OpenGL e renderização de primitivas e texturas 2D."""
 
 from OpenGL.GL import (
     GL_BLEND,
+    GL_CLAMP_TO_EDGE,
     GL_COLOR_BUFFER_BIT,
+    GL_LINE_LOOP,
+    GL_LINEAR,
     GL_LINES,
     GL_MODELVIEW,
     GL_ONE_MINUS_SRC_ALPHA,
     GL_PROJECTION,
     GL_QUADS,
+    GL_RGBA,
     GL_SRC_ALPHA,
+    GL_TEXTURE_2D,
+    GL_TEXTURE_MAG_FILTER,
+    GL_TEXTURE_MIN_FILTER,
+    GL_TEXTURE_WRAP_S,
+    GL_TEXTURE_WRAP_T,
+    GL_UNPACK_ALIGNMENT,
+    GL_UNSIGNED_BYTE,
     glBegin,
+    glBindTexture,
     glBlendFunc,
     glClear,
     glClearColor,
     glColor3f,
+    glColor4f,
+    glDeleteTextures,
+    glDisable,
     glEnable,
     glEnd,
+    glGenTextures,
     glLineWidth,
     glLoadIdentity,
     glMatrixMode,
     glOrtho,
+    glPixelStorei,
+    glTexCoord2f,
+    glTexImage2D,
+    glTexParameteri,
     glVertex2f,
     glViewport,
 )
@@ -81,6 +101,98 @@ def draw_rect(x: float, y: float, width: float, height: float, color: ColorRGB) 
     glVertex2f(x + width, y + height)
     glVertex2f(x, y + height)
     glEnd()
+
+
+def draw_rect_alpha(
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    color: ColorRGB,
+    alpha: float,
+) -> None:
+    """Desenha um retângulo preenchido com transparência via canal alfa."""
+    glColor4f(color[0], color[1], color[2], alpha)
+    glBegin(GL_QUADS)
+    glVertex2f(x, y)
+    glVertex2f(x + width, y)
+    glVertex2f(x + width, y + height)
+    glVertex2f(x, y + height)
+    glEnd()
+
+
+def draw_rect_outline(
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+    color: ColorRGB,
+    line_width: float = 2.0,
+) -> None:
+    """Desenha apenas o contorno de um retângulo usando GL_LINE_LOOP."""
+    glColor3f(*color)
+    glLineWidth(line_width)
+    glBegin(GL_LINE_LOOP)
+    glVertex2f(x, y)
+    glVertex2f(x + width, y)
+    glVertex2f(x + width, y + height)
+    glVertex2f(x, y + height)
+    glEnd()
+    glLineWidth(1.0)
+
+
+def create_texture_from_rgba(width: int, height: int, pixels: bytes) -> int:
+    """Envia um buffer RGBA para a GPU e retorna o identificador da textura OpenGL."""
+    texture_id = int(glGenTextures(1))
+    glBindTexture(GL_TEXTURE_2D, texture_id)
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR)
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR)
+    glTexImage2D(
+        GL_TEXTURE_2D,
+        0,
+        GL_RGBA,
+        width,
+        height,
+        0,
+        GL_RGBA,
+        GL_UNSIGNED_BYTE,
+        pixels,
+    )
+    glBindTexture(GL_TEXTURE_2D, 0)
+    return texture_id
+
+
+def draw_textured_rect(
+    texture_id: int,
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+) -> None:
+    """Mapeia uma textura 2D RGBA em um retângulo sem tintura de cor."""
+    glEnable(GL_TEXTURE_2D)
+    glBindTexture(GL_TEXTURE_2D, texture_id)
+    glColor4f(1.0, 1.0, 1.0, 1.0)
+    glBegin(GL_QUADS)
+    glTexCoord2f(0.0, 0.0)
+    glVertex2f(x, y)
+    glTexCoord2f(1.0, 0.0)
+    glVertex2f(x + width, y)
+    glTexCoord2f(1.0, 1.0)
+    glVertex2f(x + width, y + height)
+    glTexCoord2f(0.0, 1.0)
+    glVertex2f(x, y + height)
+    glEnd()
+    glBindTexture(GL_TEXTURE_2D, 0)
+    glDisable(GL_TEXTURE_2D)
+
+
+def delete_texture(texture_id: int) -> None:
+    """Libera uma textura OpenGL previamente alocada."""
+    glDeleteTextures([texture_id])
 
 
 def draw_dashed_horizontal_line(
@@ -145,7 +257,7 @@ def _draw_road_section(rows: tuple[int, ...]) -> None:
 
 def draw_scene() -> None:
     """Renderiza todas as faixas estáticas do cenário."""
-    # Área reservada ao HUD (placar, vidas e estado)
+    # Área reservada ao HUD (placar, vidas e atalho de saída)
     hud_y = float(HUD_ROW * TILE_SIZE)
     draw_rect(0.0, hud_y, float(WINDOW_WIDTH), float(TILE_SIZE), COLOR_HUD)
     draw_rect(0.0, float(TILE_SIZE - 2), float(WINDOW_WIDTH), 2.0, COLOR_HUD_BORDER)

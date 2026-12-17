@@ -30,6 +30,19 @@ PLAYER_START_ROW: int = START_ROW
 # Configurações dos veículos
 VEHICLE_HEIGHT: int = 34
 
+# Regras da partida
+INITIAL_LIVES: int = 3
+GOALS_TO_WIN: int = 3
+POINTS_PER_STEP: int = 10
+POINTS_PER_GOAL: int = 100
+FEEDBACK_DURATION: float = 0.35
+
+# Estados do jogo
+STATE_MENU: str = "MENU"
+STATE_PLAYING: str = "PLAYING"
+STATE_VICTORY: str = "VICTORY"
+STATE_GAME_OVER: str = "GAME_OVER"
+
 # Paleta de cores em RGB normalizado [0.0, 1.0] para o OpenGL
 COLOR_BG: ColorRGB = (0.08, 0.10, 0.13)
 COLOR_HUD: ColorRGB = (0.07, 0.09, 0.12)
@@ -67,3 +80,11 @@ COLOR_VEHICLE_WHEEL: ColorRGB = (0.10, 0.11, 0.13)
 COLOR_VEHICLE_WINDOW: ColorRGB = (0.68, 0.85, 0.95)
 COLOR_HEADLIGHT: ColorRGB = (0.99, 0.95, 0.62)
 COLOR_TAILLIGHT: ColorRGB = (0.92, 0.18, 0.18)
+
+COLOR_UI_OVERLAY: ColorRGB = (0.04, 0.06, 0.09)
+COLOR_UI_PANEL: ColorRGB = (0.08, 0.11, 0.15)
+COLOR_UI_TEXT: ColorRGB = (0.94, 0.96, 0.98)
+COLOR_UI_MUTED: ColorRGB = (0.68, 0.73, 0.80)
+COLOR_UI_ACCENT: ColorRGB = (0.96, 0.80, 0.24)
+COLOR_UI_VICTORY: ColorRGB = (0.25, 0.88, 0.45)
+COLOR_UI_DANGER: ColorRGB = (0.93, 0.30, 0.30)
