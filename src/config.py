@@ -5,7 +5,7 @@ ColorRGB = tuple[float, float, float]
 # Janela e taxa de quadros
 WINDOW_WIDTH: int = 800
 WINDOW_HEIGHT: int = 600
-WINDOW_TITLE: str = "Frogger OpenGL"
+WINDOW_TITLE: str = "Frogger Paraguaio (ESC para sair)"
 TARGET_FPS: int = 60
 
 # Grid lógico (16 colunas x 12 linhas de 50px)
@@ -20,6 +20,11 @@ UPPER_ROAD_ROWS: tuple[int, ...] = (2, 3, 4, 5)
 MEDIAN_ROW: int = 6
 LOWER_ROAD_ROWS: tuple[int, ...] = (7, 8, 9, 10)
 START_ROW: int = 11
+
+# Configurações do personagem
+PLAYER_SIZE: int = 38
+PLAYER_START_COL: int = GRID_COLS // 2
+PLAYER_START_ROW: int = START_ROW
 
 # Paleta de cores em RGB normalizado [0.0, 1.0] para o OpenGL
 COLOR_BG: ColorRGB = (0.08, 0.10, 0.13)
@@ -38,3 +43,8 @@ COLOR_LANE_LINE: ColorRGB = (0.86, 0.87, 0.89)
 
 COLOR_CHECK_LIGHT: ColorRGB = (0.92, 0.94, 0.95)
 COLOR_CHECK_DARK: ColorRGB = (0.12, 0.14, 0.17)
+
+COLOR_PLAYER_BODY: ColorRGB = (0.22, 0.85, 0.35)
+COLOR_PLAYER_DARK: ColorRGB = (0.12, 0.56, 0.22)
+COLOR_PLAYER_EYE: ColorRGB = (0.96, 0.98, 0.96)
+COLOR_PLAYER_PUPIL: ColorRGB = (0.08, 0.10, 0.12)
